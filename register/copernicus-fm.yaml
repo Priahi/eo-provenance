@@ -1,0 +1,14 @@
+schema_version: 1
+id: "copernicus-fm"
+name: "Copernicus-FM"
+provider: "Technical University of Munich"
+family: "copernicus-fm"
+source_url: "https://huggingface.co/wangyi111/Copernicus-FM"
+date_read: "2026-12-17"
+licence: "CC-BY-4.0"
+licence_url: "https://creativecommons.org/licenses/by/4.0/"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/wangyi111/Copernicus-FM"
+verification: "verified"
+notes: |
+  The model card metadata says license: cc-by-4.0. The repository README at https://github.com/zhu-xlab/Copernicus-FM says the pretrained weights are CC-BY-4.0. That README also says the code is Apache-2.0 with some third-party portions under MIT or CC-BY-NC-4.0; those code terms are not this weights entry.

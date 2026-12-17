@@ -1,0 +1,14 @@
+schema_version: 1
+id: "prithvi-wxc-1.0-2300m-rollout"
+name: "Prithvi-WxC 1.0 2.3B rollout"
+provider: "IBM and NASA"
+family: "prithvi-wxc"
+source_url: "https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M-rollout"
+date_read: "2026-12-17"
+licence: "Apache-2.0"
+licence_url: "https://www.apache.org/licenses/LICENSE-2.0.txt"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M-rollout"
+verification: "verified"
+notes: |
+  The model page at the source URL states License: apache-2.0. This is the autoregressive rollout checkpoint, not the CDLA-Permissive-2.0 pretraining checkpoint.

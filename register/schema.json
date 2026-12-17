@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Priahi/eo-provenance/register/schema.json",
+  "title": "EO model-weight licence entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "provider",
+    "source_url",
+    "date_read",
+    "licence",
+    "commercial_use",
+    "verification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._+-]*$",
+      "description": "Stable id. The file name must be this id plus .yaml."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$",
+      "description": "Page that was read for this entry. Do not guess."
+    },
+    "date_read": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Calendar day the source page was read, YYYY-MM-DD."
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX id or other name stated by the source. Use unclear when the source does not state one."
+    },
+    "licence_url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "commercial_use": {
+      "type": "string",
+      "enum": ["yes", "no", "unclear"],
+      "description": "yes, no, or unclear. Use unclear when the source does not say, or when the terms do not fit a plain yes or no. Quote yes and no in YAML."
+    },
+    "weights_url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "verification": {
+      "type": "string",
+      "enum": ["verified", "unverified"],
+      "description": "verified means this entry was checked against source_url on date_read. It does not mean commercial use is allowed."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Required when commercial_use is not yes, and whenever a detail is unclear."
+    }
+  }
+}

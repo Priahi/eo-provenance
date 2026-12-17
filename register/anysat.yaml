@@ -1,0 +1,14 @@
+schema_version: 1
+id: "anysat"
+name: "AnySat"
+provider: "Guillaume Astruc and co-authors"
+family: "anysat"
+source_url: "https://huggingface.co/g-astruc/AnySat"
+date_read: "2026-12-17"
+licence: "MIT"
+licence_url: "https://github.com/gastruc/AnySat/blob/main/LICENSE"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/g-astruc/AnySat"
+verification: "verified"
+notes: |
+  The model card metadata says license: mit. The GitHub LICENSE file is the MIT License. This entry records that weights licence.

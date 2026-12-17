@@ -1,0 +1,14 @@
+schema_version: 1
+id: "terramind-1.0-large"
+name: "TerraMind 1.0 large"
+provider: "IBM and ESA"
+family: "terramind"
+source_url: "https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-large"
+date_read: "2026-12-17"
+licence: "Apache-2.0"
+licence_url: "https://www.apache.org/licenses/LICENSE-2.0.txt"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-large"
+verification: "verified"
+notes: |
+  The model card metadata on the source URL says license: apache-2.0. The code repository at https://github.com/IBM/terramind is also Apache-2.0. This entry is the large checkpoint only.

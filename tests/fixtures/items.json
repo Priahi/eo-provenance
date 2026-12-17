@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "scene-a",
+      "collection": "demo-hls",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]]]
+      },
+      "properties": {
+        "datetime": "2024-06-01T00:00:00Z",
+        "license": "apache-2.0",
+        "processing:level": "L2A"
+      },
+      "links": [],
+      "assets": {}
+    },
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "scene-b",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[2.0, 3.0], [2.5, 3.0], [2.5, 3.5], [2.0, 3.5], [2.0, 3.0]]]
+      },
+      "properties": {
+        "datetime": "2024-06-02T00:00:00Z",
+        "eoprov:steps": ["chip", {"name": "scale", "detail": "reflectance"}]
+      },
+      "links": [
+        {"rel": "license", "href": "https://creativecommons.org/licenses/by/4.0/"}
+      ],
+      "assets": {}
+    },
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "scene-c",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[4.0, 4.0], [5.0, 4.0], [5.0, 5.0], [4.0, 5.0], [4.0, 4.0]]]
+      },
+      "properties": {
+        "datetime": "2024-06-03T00:00:00Z",
+        "license": "MIT"
+      },
+      "links": [],
+      "assets": {}
+    }
+  ]
+}

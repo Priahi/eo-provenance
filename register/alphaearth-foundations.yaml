@@ -1,0 +1,12 @@
+schema_version: 1
+id: "alphaearth-foundations"
+name: "AlphaEarth Foundations"
+provider: "Google DeepMind and Google"
+family: "alphaearth"
+source_url: "https://deepmind.google/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/"
+date_read: "2026-12-17"
+licence: "unclear"
+commercial_use: "unclear"
+verification: "verified"
+notes: |
+  The announcement says annual embeddings are released as the Satellite Embedding dataset. It does not publish model weights. https://developers.google.com/earth-engine/guides/aef_on_gcs_readme states that the embedding dataset is CC-BY-4.0. That grant is about the dataset, not weights. No public weights licence was found, so licence and commercial_use are unclear.
