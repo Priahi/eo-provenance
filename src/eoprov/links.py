@@ -171,8 +171,6 @@ def _status(url: str, method: str, timeout: float, *, ranged: bool) -> int:
 
 
 __all__ = [
-    "EXIT_OK",
-    "EXIT_POLICY",
     "Fetcher",
     "LinkCheckError",
     "LinkReport",

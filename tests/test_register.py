@@ -26,9 +26,9 @@ SEEDED = {
     "anysat": ("MIT", "yes"),
     "spectralgpt": ("unclear", "unclear"),
     "panopticon": ("CC-BY-4.0", "yes"),
-    "croma": ("unclear", "unclear"),
+    "croma": ("MIT", "yes"),
     "remoteclip": ("unclear", "unclear"),
-    "scale-mae": ("unclear", "unclear"),
+    "scale-mae": ("CC-BY-NC-4.0", "no"),
     "alphaearth-foundations": ("unclear", "unclear"),
 }
 

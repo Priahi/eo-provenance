@@ -10,6 +10,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
 import shapely.geometry
+from shapely.errors import ShapelyError
 
 from eoprov.hashing import sha256_file
 from eoprov.licences import canonicalize_licence_token, is_url
@@ -332,7 +333,7 @@ def _row_errors(columns: dict[str, list[Any]], index: int, label: str) -> list[s
     else:
         try:
             shape = shapely.from_wkb(geometry)
-        except Exception as exc:
+        except (ShapelyError, ValueError, TypeError) as exc:
             errors.append(f"{label}: geometry is not WKB ({exc})")
         else:
             if shape.is_empty:
@@ -456,7 +457,10 @@ def _tile_files(root: Path) -> list[Path]:
     resolved_root = root.resolve()
     found: list[Path] = []
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.name.startswith("."):
+        if not path.is_file():
+            continue
+        relative_parts = path.relative_to(root).parts
+        if any(part.startswith(".") for part in relative_parts):
             continue
         if path.suffix.lower() not in TILE_SUFFIXES:
             continue
@@ -490,7 +494,7 @@ def _item_geometry(item: dict[str, Any]) -> tuple[bytes, float, float, float, fl
         raise ManifestError(f"{item_id}: item has no geometry")
     try:
         shape = shapely.geometry.shape(geometry)
-    except Exception as exc:
+    except (ShapelyError, ValueError, TypeError) as exc:
         raise ManifestError(f"{item_id}: geometry is not valid GeoJSON ({exc})") from exc
     if shape.is_empty:
         raise ManifestError(f"{item_id}: geometry is empty")

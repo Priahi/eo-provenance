@@ -1,4 +1,7 @@
-"""YAML register of geospatial model-weight licences."""
+"""YAML register of geospatial model-weight licences.
+
+Each entry records a page that was read. It is an engineering note, not legal advice.
+"""
 
 import datetime as dt
 import json

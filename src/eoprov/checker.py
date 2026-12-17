@@ -7,7 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from eoprov.hashing import sha256_file
-from eoprov.licences import LicenceClass, Policy, assess_policy, classify_licence, parse_policy
+from eoprov.licences import (
+    CustomPolicy,
+    LicenceClass,
+    Policy,
+    assess_policy,
+    classify_licence,
+    resolve_policy,
+)
 from eoprov.manifest import HASH_ALGORITHM, ManifestError, read_manifest
 
 EXIT_OK = 0
@@ -25,13 +32,20 @@ _INTEGRITY_CODES = {
 }
 
 _FLAG_MESSAGES = {
+    ("PERMISSIVE", "error"): "Permissive terms are outside this policy.",
+    ("PERMISSIVE", "warning"): "Permissive terms are present.",
     ("NONCOMMERCIAL", "error"): "Non-commercial terms are incompatible with this policy.",
+    ("NONCOMMERCIAL", "warning"): "Non-commercial terms are present.",
     ("SHARE_ALIKE", "error"): "Share-alike or copyleft terms are incompatible with this policy.",
+    ("SHARE_ALIKE", "warning"): "Share-alike or copyleft terms are present.",
     ("NO_DERIVATIVES", "error"): "No-derivatives terms are incompatible with using these tiles to train a model.",
+    ("NO_DERIVATIVES", "warning"): "No-derivatives terms are present.",
     ("PROPRIETARY", "error"): "Proprietary terms are incompatible with this policy.",
+    ("PROPRIETARY", "warning"): "Proprietary terms are present.",
     ("UNCLEAR", "error"): "One or more tiles have a licence this checker cannot classify.",
+    ("UNCLEAR", "warning"): "One or more tiles have a licence this checker cannot classify.",
     ("MISSING_LICENCE", "error"): "One or more tiles have no licence identifier or URL.",
-    ("ATTRIBUTION_REQUIRED", "error"): "Attribution-only terms are outside the permissive-only policy.",
+    ("ATTRIBUTION_REQUIRED", "error"): "Attribution-only terms are outside this policy.",
     ("ATTRIBUTION_REQUIRED", "warning"): "Attribution is required.",
     ("MIXED", "error"): "The manifest mixes licence classes and at least one class fails this policy.",
     ("MIXED", "warning"): "The manifest contains more than one licence class.",
@@ -91,33 +105,34 @@ class CheckReport:
 
 def check_manifest(
     path: Path | str,
-    policy: str | Policy,
+    policy: str | Policy | CustomPolicy,
     tiles_dir: Path | str | None = None,
 ) -> CheckReport:
     """Validate schema and hashes, then roll licences up under ``policy``.
 
+    ``policy`` is a built-in name, a ``Policy``, or a ``CustomPolicy``.
     Exit codes on the report: 0 passed (warnings allowed), 1 a policy rule
     failed, 2 the manifest or a hash check is invalid. Integrity failures
     take precedence over policy failures.
     """
-    parsed = policy if isinstance(policy, Policy) else parse_policy(policy)
+    rules = resolve_policy(policy)
     try:
         manifest = read_manifest(path)
     except ManifestError as exc:
-        return _schema_report(parsed.value, str(exc))
+        return _schema_report(rules.name, str(exc))
     except OSError as exc:
-        return _schema_report(parsed.value, f"cannot read manifest: {exc}")
+        return _schema_report(rules.name, f"cannot read manifest: {exc}")
 
     rows = list(manifest.rows)
     hash_checks, integrity_flags = _hash_flags(rows, tiles_dir)
-    licence_flags, summary = _licence_flags(rows, parsed)
+    licence_flags, summary = _licence_flags(rows, rules)
     flags = tuple(sorted([*integrity_flags, *licence_flags], key=lambda flag: (flag.severity, flag.code)))
     exit_code = _exit_code(flags)
-    errors = sum(flag.severity == "error" for flag in flags)
-    warnings = sum(flag.severity == "warning" for flag in flags)
+    errors = sum(1 for flag in flags if flag.severity == "error")
+    warnings = sum(1 for flag in flags if flag.severity == "warning")
     return CheckReport(
         ok=exit_code == EXIT_OK,
-        policy=parsed.value,
+        policy=rules.name,
         exit_code=exit_code,
         tile_count=len(rows),
         error_count=errors,
@@ -163,11 +178,15 @@ def _exit_code(flags: tuple[Flag, ...]) -> int:
     return EXIT_OK
 
 
-def _licence_flags(rows: list[dict[str, Any]], policy: Policy) -> tuple[list[Flag], dict[str, dict[str, int]]]:
+def _licence_flags(
+    rows: list[dict[str, Any]],
+    policy: CustomPolicy,
+) -> tuple[list[Flag], dict[str, dict[str, int]]]:
     by_licence: Counter[str] = Counter()
     by_class: Counter[str] = Counter()
     grouped: dict[tuple[str, str], list[tuple[str, str]]] = {}
     classes: list[str] = []
+    summary: dict[str, dict[str, int]]
     if not rows:
         flag = _make_flag("EMPTY_MANIFEST", "error", (), ())
         summary = {"by_licence": {}, "by_class": {}}
@@ -220,9 +239,7 @@ def _group_flag(key: tuple[str, str], members: list[tuple[str, str]]) -> Flag:
 
 def _make_flag(code: str, severity: str, tile_ids: tuple[str, ...], licences: tuple[str, ...]) -> Flag:
     message = _FLAG_MESSAGES[(code, severity)]
-    if licences and code != "MIXED":
-        message = f"{message} ({', '.join(licences)})"
-    if code == "MIXED" and licences:
+    if licences:
         message = f"{message} ({', '.join(licences)})"
     return Flag(code, severity, message, tile_ids, licences)
 
@@ -312,5 +329,7 @@ def _hash_flags(
 
 
 def _path_is_unsafe(relative: str) -> bool:
+    if "\\" in relative or "\x00" in relative:
+        return True
     path = Path(relative)
     return path.is_absolute() or ".." in path.parts
