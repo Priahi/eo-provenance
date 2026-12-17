@@ -1,0 +1,14 @@
+schema_version: 1
+id: "olmoearth-v1-base"
+name: "OlmoEarth v1 Base"
+provider: "Allen Institute for AI"
+family: "olmoearth"
+source_url: "https://huggingface.co/allenai/OlmoEarth-v1-Base"
+date_read: "2026-12-17"
+licence: "OlmoEarth-Artifact-License"
+licence_url: "https://huggingface.co/allenai/OlmoEarth-v1-Base/blob/main/LICENSE.txt"
+commercial_use: "unclear"
+weights_url: "https://huggingface.co/allenai/OlmoEarth-v1-Base"
+verification: "verified"
+notes: |
+  LICENSE.txt is the OlmoEarth Artifact License. It permits many uses, including commercial ones, but prohibits military and defense uses (weapons, military operations, intelligence, human surveillance, and policing) and extractive activities (oil, gas, minerals, drilling, mining, and deforestation). commercial_use is unclear because that split is not a plain yes or no. The same text is in https://github.com/allenai/olmoearth_pretrain/blob/main/LICENSE.

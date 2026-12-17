@@ -1,0 +1,14 @@
+schema_version: 1
+id: "panopticon"
+name: "Panopticon"
+provider: "Panopticon authors"
+family: "panopticon"
+source_url: "https://github.com/Panopticon-FM/panopticon"
+date_read: "2026-12-17"
+licence: "CC-BY-4.0"
+licence_url: "https://creativecommons.org/licenses/by/4.0/"
+commercial_use: "yes"
+weights_url: "https://github.com/Panopticon-FM/panopticon"
+verification: "verified"
+notes: |
+  The repository README says the model weights are licensed under CC-BY-4.0 and the codebase is Apache-2.0, with portions of third-party code under MIT. This entry records the weights licence. CC-BY-4.0 allows commercial use with attribution.

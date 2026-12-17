@@ -1,0 +1,12 @@
+schema_version: 1
+id: "spectralgpt"
+name: "SpectralGPT"
+provider: "Danfeng Hong and co-authors"
+family: "spectralgpt"
+source_url: "https://github.com/danfenghong/IEEE_TPAMI_SpectralGPT"
+date_read: "2026-12-17"
+licence: "unclear"
+commercial_use: "unclear"
+verification: "verified"
+notes: |
+  The repository README says the program is free software under GNU GPL version 3. Zenodo record 10533809 is licensed CC-BY-4.0 and describes releasing trained models, but the record type is Dataset. Which licence covers the checkpoints is unclear, so licence and commercial_use are unclear.

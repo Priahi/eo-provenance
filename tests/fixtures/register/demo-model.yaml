@@ -1,0 +1,12 @@
+schema_version: 1
+id: demo-model
+name: Demo Model
+provider: Example
+source_url: "https://example.com/demo-model"
+date_read: "2026-12-17"
+licence: Apache-2.0
+licence_url: "https://example.com/demo-licence"
+commercial_use: "yes"
+weights_url: "https://example.com/demo-weights"
+verification: "verified"
+notes: "Fixture entry for the offline link checker. Not a real model."

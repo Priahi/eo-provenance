@@ -1,0 +1,14 @@
+schema_version: 1
+id: "dofa"
+name: "DOFA"
+provider: "Technical University of Munich"
+family: "dofa"
+source_url: "https://huggingface.co/earthflow/DOFA"
+date_read: "2026-12-17"
+licence: "CC-BY-4.0"
+licence_url: "https://creativecommons.org/licenses/by/4.0/"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/earthflow/DOFA"
+verification: "verified"
+notes: |
+  The model card states License: CC-BY-4.0. The code repository https://github.com/zhu-xlab/DOFA is MIT. This entry records the weights licence on the model card. CC-BY-4.0 allows commercial use with attribution.

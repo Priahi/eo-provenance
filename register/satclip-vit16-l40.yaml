@@ -1,0 +1,14 @@
+schema_version: 1
+id: "satclip-vit16-l40"
+name: "SatCLIP ViT16-L40"
+provider: "Microsoft"
+family: "satclip"
+source_url: "https://huggingface.co/microsoft/SatCLIP-ViT16-L40"
+date_read: "2026-12-17"
+licence: "MIT"
+licence_url: "https://github.com/microsoft/satclip/blob/main/LICENSE"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/microsoft/SatCLIP-ViT16-L40"
+verification: "verified"
+notes: |
+  The model card says License: MIT. It also says the model was trained and tested for research and is not intended for production. That sentence is a disclaimer, not a non-commercial licence grant. The code repository LICENSE is MIT. This entry is the ViT16-L40 checkpoint only.

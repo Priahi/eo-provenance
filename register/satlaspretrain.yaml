@@ -1,0 +1,14 @@
+schema_version: 1
+id: "satlaspretrain"
+name: "SatlasPretrain"
+provider: "Allen Institute for AI"
+family: "satlas"
+source_url: "https://github.com/allenai/satlaspretrain_models"
+date_read: "2026-12-17"
+licence: "ODC-By-1.0"
+licence_url: "https://opendatacommons.org/licenses/by/1-0/"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/allenai/satlas-pretrain"
+verification: "verified"
+notes: |
+  The source README says the checkpoints are released under ODC-BY. ODC-By-1.0 grants commercial use with attribution. The Hugging Face card at the weights URL also says the model weights are released under ODC-BY, while that card's metadata says license: apache-2.0, which matches the code repository. This entry uses ODC-By-1.0 because that sentence names the weights. Both of those licences allow commercial use.

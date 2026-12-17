@@ -1,0 +1,14 @@
+schema_version: 1
+id: "clay-v1.5"
+name: "Clay v1.5"
+provider: "Clay Foundation"
+family: "clay"
+source_url: "https://clay-foundation.github.io/model/release-notes/specification.html"
+date_read: "2026-12-17"
+licence: "Apache-2.0"
+licence_url: "https://www.apache.org/licenses/LICENSE-2.0.txt"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/made-with-clay/Clay"
+verification: "verified"
+notes: |
+  The v1.5 release notes say source code and model weights are Apache-2.0. Weights obtained earlier under OpenRAIL-M stay under that licence; this entry is only the v1.5 release described as Apache-2.0. The checkpoint named on the release notes is v1.5/clay-v1.5.ckpt.

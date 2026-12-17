@@ -1,0 +1,14 @@
+schema_version: 1
+id: "prithvi-eo-2.0-600m-tl"
+name: "Prithvi-EO-2.0 600M-TL"
+provider: "IBM, NASA, and Jülich Supercomputing Centre"
+family: "prithvi"
+source_url: "https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL"
+date_read: "2026-12-17"
+licence: "Apache-2.0"
+licence_url: "https://www.apache.org/licenses/LICENSE-2.0.txt"
+commercial_use: "yes"
+weights_url: "https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL"
+verification: "verified"
+notes: |
+  The model card metadata on the source URL says license: apache-2.0. This is the 600M checkpoint with temporal and location embeddings.
