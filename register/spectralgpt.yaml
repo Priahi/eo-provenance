@@ -9,4 +9,4 @@ licence: "unclear"
 commercial_use: "unclear"
 verification: "verified"
 notes: |
-  The repository README says the program is free software under GNU GPL version 3. Zenodo record 10533809 is licensed CC-BY-4.0 and describes releasing trained models, but the record type is Dataset. Which licence covers the checkpoints is unclear, so licence and commercial_use are unclear.
+  The repository README says the program is free software under GNU GPL version 3. The same README links checkpoints at Zenodo records 8412377 and 8412455. Both records are CC-BY-4.0 and both are typed as Dataset. The README does not say which grant covers the checkpoint files, so licence and commercial_use stay unclear.

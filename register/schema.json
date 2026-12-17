@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Priahi/eo-provenance/register/schema.json",
   "title": "EO model-weight licence entry",
+  "description": "Engineering record of one public model-weight licence, read from source_url on date_read. This schema is a policy record. It is not legal advice.",
   "type": "object",
   "additionalProperties": false,
   "required": [

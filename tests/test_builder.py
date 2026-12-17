@@ -161,6 +161,17 @@ def test_item_without_geometry_fails(manifest_builder) -> None:
         build_manifest(items, tiles, out)
 
 
+def test_hidden_paths_are_ignored(manifest_builder) -> None:
+    items, tiles, out = manifest_builder([{"id": "scene-a", "license": "MIT", "content": b"visible"}])
+    hidden = tiles / ".cache"
+    hidden.mkdir()
+    (hidden / "scene-a.tif").write_bytes(b"hidden")
+    (tiles / ".secret.tif").write_bytes(b"secret")
+    result = build_manifest(items, tiles, out)
+    assert result.tile_count == 1
+    assert result.tile_ids == ("scene-a",)
+
+
 def test_symlink_outside_tiles_is_rejected(manifest_builder, tmp_path: Path) -> None:
     items, tiles, out = manifest_builder([{"id": "scene-a", "license": "MIT", "filename": "keep.tif"}])
     outside = tmp_path / "secret.bin"

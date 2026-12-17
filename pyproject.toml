@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
@@ -9,15 +9,18 @@ description = "Per-tile provenance manifests and a licence roll-up for Earth-obs
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-authors = [{name = "Parsa Riahi"}]
+license-files = ["LICENSE"]
+authors = [{ name = "Parsa Riahi" }]
 keywords = ["earth-observation", "geoparquet", "stac", "licence", "provenance"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: GIS",
 ]
 dependencies = [
@@ -29,11 +32,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = [
+  "build>=1.2",
+  "mypy>=1.13",
+  "pytest>=8",
+  "ruff>=0.8",
+  "twine>=5",
+]
 
 [project.urls]
-Homepage = "https://parsariahi.com"
+Homepage = "https://github.com/Priahi/eo-provenance"
 Repository = "https://github.com/Priahi/eo-provenance"
+Issues = "https://github.com/Priahi/eo-provenance/issues"
+Changelog = "https://github.com/Priahi/eo-provenance/blob/main/CHANGELOG.md"
 
 [project.scripts]
 eoprov = "eoprov.cli:main"
@@ -44,6 +55,39 @@ packages = ["src/eoprov"]
 [tool.hatch.build.targets.wheel.force-include]
 "register" = "eoprov/register_data"
 
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/register",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/SECURITY.md",
+  "/CHANGELOG.md",
+  "/pyproject.toml",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["eoprov"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = ["pyarrow.*", "shapely.*", "yaml", "jsonschema", "jsonschema.*"]
+ignore_missing_imports = true

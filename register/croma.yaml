@@ -3,11 +3,12 @@ id: "croma"
 name: "CROMA"
 provider: "Anthony Fuller"
 family: "croma"
-source_url: "https://github.com/antofuller/CROMA"
+source_url: "https://huggingface.co/antofuller/CROMA"
 date_read: "2026-12-17"
-licence: "unclear"
-commercial_use: "unclear"
+licence: "MIT"
+licence_url: "https://github.com/antofuller/CROMA/blob/main/LICENSE"
+commercial_use: "yes"
 weights_url: "https://huggingface.co/antofuller/CROMA"
 verification: "verified"
 notes: |
-  The GitHub LICENSE is MIT and covers the software and associated documentation. The README links pretrained weights at the weights URL. This read did not find a separate licence statement for those checkpoint files, so the weights licence and commercial_use are unclear.
+  The Hugging Face model card metadata says license: mit. That repository contains CROMA_base.pt and CROMA_large.pt. The GitHub LICENSE file is the MIT License.

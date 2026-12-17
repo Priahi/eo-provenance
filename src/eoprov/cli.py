@@ -7,7 +7,7 @@ from typing import Any
 
 from eoprov import __version__
 from eoprov.checker import EXIT_INVALID, check_manifest
-from eoprov.licences import Policy
+from eoprov.licences import Policy, load_custom_policy
 from eoprov.links import LinkCheckError, fetcher_from_map, verify_links
 from eoprov.manifest import ManifestError, build_manifest
 from eoprov.register import RegisterError, load_register, lookup_weights
@@ -16,14 +16,15 @@ from eoprov.register import RegisterError, load_register, lookup_weights
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.command == "build":
-        return _cmd_build(args)
-    if args.command == "check":
-        return _cmd_check(args)
-    if args.command == "weights":
-        return _cmd_weights(args)
-    parser.error(f"unknown command {args.command}")
-    return EXIT_INVALID
+    match args.command:
+        case "build":
+            return _cmd_build(args)
+        case "check":
+            return _cmd_check(args)
+        case "weights":
+            return _cmd_weights(args)
+        case other:
+            parser.error(f"unknown command {other}")
 
 
 def _weight_parent() -> argparse.ArgumentParser:
@@ -49,7 +50,8 @@ def _parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser("check", help="Validate a manifest and roll up licences")
     check.add_argument("manifest", type=Path)
-    check.add_argument("--policy", required=True, choices=[policy.value for policy in Policy])
+    check.add_argument("--policy", choices=[policy.value for policy in Policy], help="Built-in shipping policy")
+    check.add_argument("--policy-file", type=Path, help="YAML custom policy; exclusive with --policy")
     check.add_argument("--tiles", type=Path, help="Recompute SHA-256 against these tile files")
     check.add_argument("--format", choices=("json", "table"), default="json")
 
@@ -82,8 +84,15 @@ def _cmd_build(args: argparse.Namespace) -> int:
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
+    if (args.policy is None) == (args.policy_file is None):
+        return _emit_error(
+            args.format,
+            EXIT_INVALID,
+            "pass exactly one of --policy and --policy-file",
+        )
     try:
-        report = check_manifest(args.manifest, args.policy, tiles_dir=args.tiles)
+        policy = load_custom_policy(args.policy_file) if args.policy_file is not None else args.policy
+        report = check_manifest(args.manifest, policy, tiles_dir=args.tiles)
     except ValueError as exc:
         return _emit_error(args.format, EXIT_INVALID, str(exc))
     payload = report.to_dict()

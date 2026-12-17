@@ -5,6 +5,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from eoprov.checker import check_manifest
+from eoprov.licences import CustomPolicy, LicenceClass
 from eoprov.manifest import build_manifest, read_manifest
 
 POLICIES = [
@@ -214,6 +215,37 @@ def test_without_tiles_dir_does_not_read_files(manifest_builder) -> None:
     assert report.hash_checks["files_checked"] == 0
     manifest = read_manifest(out)
     assert manifest.rows[0]["content_hash"]
+
+
+def test_custom_policy_can_deny_permissive(manifest_builder) -> None:
+    items, tiles, out = manifest_builder([{"id": "tile", "license": "MIT", "content": b"bytes"}])
+    build_manifest(items, tiles, out)
+    policy = CustomPolicy.build(
+        "deny-permissive",
+        deny=set(LicenceClass),
+    )
+    report = check_manifest(out, policy, tiles_dir=tiles)
+    assert report.policy == "deny-permissive"
+    assert report.exit_code == 1
+    flag = next(item for item in report.flags if item.code == "PERMISSIVE")
+    assert flag.severity == "error"
+    assert flag.tile_ids == ("tile",)
+
+
+def test_backslash_tile_path_is_unsafe(manifest_builder) -> None:
+    items, tiles, out = manifest_builder([{"id": "tile", "license": "MIT", "content": b"original"}])
+    build_manifest(items, tiles, out)
+    original = read_manifest(out).rows[0]["content_hash"]
+
+    def corrupt_path(rows) -> None:
+        rows[0]["content_hash"] = original
+        rows[0]["tile_path"] = "scene\\tile.tif"
+
+    _rewrite(out, corrupt_path)
+    report = check_manifest(out, "commercial", tiles_dir=tiles)
+    assert report.exit_code == 2
+    assert any(flag.code == "TILE_PATH_UNSAFE" for flag in report.flags)
+    assert report.hash_checks["files_checked"] == 0
 
 
 def test_unknown_policy(tmp_path) -> None:

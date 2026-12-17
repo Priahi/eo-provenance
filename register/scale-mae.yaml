@@ -5,8 +5,10 @@ provider: "Berkeley AI Research Climate Initiative"
 family: "scale-mae"
 source_url: "https://github.com/bair-climate-initiative/scale-mae"
 date_read: "2026-12-17"
-licence: "unclear"
-commercial_use: "unclear"
+licence: "CC-BY-NC-4.0"
+licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+commercial_use: "no"
+weights_url: "https://github.com/bair-climate-initiative/scale-mae/releases/download/base-800/scalemae-vitlarge-800.pth"
 verification: "verified"
 notes: |
-  The repository has a LICENSE file that GitHub classifies as Other. This read did not confirm an SPDX identifier or a commercial-use grant for the code or the weights, so both fields are unclear.
+  The repository LICENSE file is the Creative Commons Attribution-NonCommercial 4.0 text. GitHub classifies that file as Other. The README links ViT checkpoints on the repository releases and states no separate weights licence. This entry records CC-BY-NC-4.0 because that is the only licence text shipped with the code and those release assets. CC-BY-NC-4.0 does not grant commercial use.

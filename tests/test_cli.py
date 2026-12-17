@@ -4,10 +4,12 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 
+from eoprov import __version__
 from eoprov.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +82,46 @@ def test_module_entrypoint() -> None:
     )
     assert completed.returncode == 0
     assert completed.stdout.strip().startswith("eoprov ")
+
+
+def test_custom_policy_file_and_missing_choice(manifest_builder, tmp_path: Path, capsys) -> None:
+    items, tiles, out = manifest_builder([{"id": "tile", "license": "MIT", "content": b"ok"}])
+    assert main(["build", "--from-stac", str(items), "--tiles", str(tiles), "--out", str(out)]) == 0
+    capsys.readouterr()
+    policy = tmp_path / "policy.yaml"
+    policy.write_text(
+        "\n".join(
+            [
+                "name: deny-permissive",
+                "allow: []",
+                "warn: []",
+                "deny:",
+                "  - permissive",
+                "  - attribution",
+                "  - share-alike",
+                "  - noncommercial",
+                "  - no-derivatives",
+                "  - proprietary",
+                "  - unclear",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    assert main(["check", str(out), "--policy-file", str(policy)]) == 1
+    failed = json.loads(capsys.readouterr().out)
+    assert failed["policy"] == "deny-permissive"
+    assert any(flag["code"] == "PERMISSIVE" for flag in failed["flags"])
+    assert main(["check", str(out), "--policy", "commercial", "--policy-file", str(policy)]) == 2
+    assert main(["check", str(out)]) == 2
+
+
+def test_version_matches_pyproject() -> None:
+    with (ROOT / "pyproject.toml").open("rb") as handle:
+        project = tomllib.load(handle)["project"]
+    assert project["version"] == __version__
+    assert project["authors"] == [{"name": "Parsa Riahi"}]
+    assert "Programming Language :: Python :: 3.13" in project["classifiers"]
 
 
 def test_bad_register_exits_invalid(tmp_path: Path, capsys) -> None:

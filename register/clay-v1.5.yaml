@@ -11,4 +11,4 @@ commercial_use: "yes"
 weights_url: "https://huggingface.co/made-with-clay/Clay"
 verification: "verified"
 notes: |
-  The v1.5 release notes say source code and model weights are Apache-2.0. Weights obtained earlier under OpenRAIL-M stay under that licence; this entry is only the v1.5 release described as Apache-2.0. The checkpoint named on the release notes is v1.5/clay-v1.5.ckpt.
+  The v1.5 release notes say source code and model weights are Apache-2.0. The model README says the Apache licence applies to the source code and the trained model weights. This entry is that v1.5 release. The checkpoint named on the release notes is v1.5/clay-v1.5.ckpt.

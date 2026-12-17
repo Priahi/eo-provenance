@@ -1,16 +1,23 @@
-"""Licence tokens and the three shipping policies.
+"""Licence tokens, the built-in shipping policies, and custom policies.
 
-The classes below are rules for this checker. They are not legal advice and
-they do not decide whether training a model is a derivative work.
+The classes below are rules for this checker. They are an engineering
+policy tool. They are not legal advice, and they do not decide whether
+training a model is a derivative work.
 """
 
+from __future__ import annotations
+
 import re
-from enum import Enum
+from collections.abc import Iterable
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
 
-from eoprov._never import assert_never
+import yaml
 
 
-class LicenceClass(str, Enum):
+class LicenceClass(StrEnum):
     PERMISSIVE = "permissive"
     ATTRIBUTION = "attribution"
     SHARE_ALIKE = "share-alike"
@@ -20,10 +27,80 @@ class LicenceClass(str, Enum):
     UNCLEAR = "unclear"
 
 
-class Policy(str, Enum):
+class Policy(StrEnum):
     COMMERCIAL = "commercial"
     RESEARCH_NONCOMMERCIAL = "research-noncommercial"
     PERMISSIVE_ONLY = "permissive-only"
+
+
+_CLASS_CODES: dict[LicenceClass, str] = {
+    LicenceClass.PERMISSIVE: "PERMISSIVE",
+    LicenceClass.ATTRIBUTION: "ATTRIBUTION_REQUIRED",
+    LicenceClass.SHARE_ALIKE: "SHARE_ALIKE",
+    LicenceClass.NONCOMMERCIAL: "NONCOMMERCIAL",
+    LicenceClass.NO_DERIVATIVES: "NO_DERIVATIVES",
+    LicenceClass.PROPRIETARY: "PROPRIETARY",
+    LicenceClass.UNCLEAR: "UNCLEAR",
+}
+
+_POLICY_NAME = re.compile(r"^[a-z0-9][a-z0-9._+-]*$")
+
+
+@dataclass(frozen=True)
+class CustomPolicy:
+    """Every licence class is allowed, warned, or denied.
+
+    ``name`` is the label stored on a check report. A class listed in more
+    than one set is an error, and a class missing from all three is an error.
+    """
+
+    name: str
+    allow: frozenset[LicenceClass]
+    warn: frozenset[LicenceClass]
+    deny: frozenset[LicenceClass]
+
+    def __post_init__(self) -> None:
+        name = self.name.strip() if isinstance(self.name, str) else ""
+        if _POLICY_NAME.fullmatch(name) is None:
+            raise ValueError(
+                "policy name must match [a-z0-9][a-z0-9._+-]* "
+                "(lowercase, starting with a letter or digit)"
+            )
+        allow = _as_classes("allow", self.allow)
+        warn = _as_classes("warn", self.warn)
+        deny = _as_classes("deny", self.deny)
+        overlap = (allow & warn) | (allow & deny) | (warn & deny)
+        if overlap:
+            listed = ", ".join(sorted(item.value for item in overlap))
+            raise ValueError(f"licence class listed more than once: {listed}")
+        missing = set(LicenceClass) - allow - warn - deny
+        if missing:
+            listed = ", ".join(sorted(item.value for item in missing))
+            raise ValueError(f"policy does not cover: {listed}")
+        object.__setattr__(self, "name", name)
+        object.__setattr__(self, "allow", allow)
+        object.__setattr__(self, "warn", warn)
+        object.__setattr__(self, "deny", deny)
+
+    @classmethod
+    def build(
+        cls,
+        name: str,
+        *,
+        allow: Iterable[LicenceClass] = (),
+        warn: Iterable[LicenceClass] = (),
+        deny: Iterable[LicenceClass] = (),
+    ) -> CustomPolicy:
+        return cls(name, frozenset(allow), frozenset(warn), frozenset(deny))
+
+
+def _as_classes(field: str, values: Iterable[LicenceClass]) -> frozenset[LicenceClass]:
+    found: list[LicenceClass] = []
+    for item in values:
+        if not isinstance(item, LicenceClass):
+            raise ValueError(f"{field} must contain licence classes, not {item!r}")
+        found.append(item)
+    return frozenset(found)
 
 
 _KEY_BREAKS = re.compile(r"[\s_]+")
@@ -149,73 +226,106 @@ def classify_licence(spdx: str | None, url: str | None) -> LicenceClass | None:
     return found[1]
 
 
-def assess_policy(policy: Policy, classification: LicenceClass) -> tuple[str | None, str | None]:
+def _builtin(name: str, allow: set[LicenceClass], warn: set[LicenceClass] | None = None) -> CustomPolicy:
+    warned = warn or set()
+    denied = set(LicenceClass) - allow - warned
+    return CustomPolicy.build(name, allow=allow, warn=warned, deny=denied)
+
+
+_BUILTIN_RULES: dict[Policy, CustomPolicy] = {
+    Policy.COMMERCIAL: _builtin(
+        Policy.COMMERCIAL.value,
+        {LicenceClass.PERMISSIVE},
+        {LicenceClass.ATTRIBUTION},
+    ),
+    Policy.RESEARCH_NONCOMMERCIAL: _builtin(
+        Policy.RESEARCH_NONCOMMERCIAL.value,
+        {
+            LicenceClass.PERMISSIVE,
+            LicenceClass.ATTRIBUTION,
+            LicenceClass.SHARE_ALIKE,
+            LicenceClass.NONCOMMERCIAL,
+        },
+    ),
+    Policy.PERMISSIVE_ONLY: _builtin(
+        Policy.PERMISSIVE_ONLY.value,
+        {LicenceClass.PERMISSIVE},
+    ),
+}
+
+
+def resolve_policy(policy: str | Policy | CustomPolicy) -> CustomPolicy:
+    """Return the rules for a built-in name, a ``Policy``, or a custom policy."""
+    if isinstance(policy, CustomPolicy):
+        return policy
+    if isinstance(policy, Policy):
+        return _BUILTIN_RULES[policy]
+    if isinstance(policy, str):
+        return _BUILTIN_RULES[parse_policy(policy)]
+    raise ValueError(f"unknown policy {policy!r}")
+
+
+def assess_policy(
+    policy: Policy | CustomPolicy,
+    classification: LicenceClass,
+) -> tuple[str | None, str | None]:
     """Return ``(error_code, warning_code)`` for one licence class."""
-    match policy:
-        case Policy.COMMERCIAL:
-            return _assess_commercial(classification)
-        case Policy.RESEARCH_NONCOMMERCIAL:
-            return _assess_research(classification)
-        case Policy.PERMISSIVE_ONLY:
-            return _assess_permissive(classification)
-        case _ as unreachable:
-            assert_never(unreachable)
+    rules = policy if isinstance(policy, CustomPolicy) else _BUILTIN_RULES[policy]
+    code = _CLASS_CODES[classification]
+    if classification in rules.allow:
+        return None, None
+    if classification in rules.warn:
+        return None, code
+    if classification in rules.deny:
+        return code, None
+    raise RuntimeError(f"policy {rules.name} does not cover {classification.value}")
 
 
-def _assess_commercial(classification: LicenceClass) -> tuple[str | None, str | None]:
-    match classification:
-        case LicenceClass.PERMISSIVE:
-            return None, None
-        case LicenceClass.ATTRIBUTION:
-            return None, "ATTRIBUTION_REQUIRED"
-        case LicenceClass.SHARE_ALIKE:
-            return "SHARE_ALIKE", None
-        case LicenceClass.NONCOMMERCIAL:
-            return "NONCOMMERCIAL", None
-        case LicenceClass.NO_DERIVATIVES:
-            return "NO_DERIVATIVES", None
-        case LicenceClass.PROPRIETARY:
-            return "PROPRIETARY", None
-        case LicenceClass.UNCLEAR:
-            return "UNCLEAR", None
-        case _ as unreachable:
-            assert_never(unreachable)
+def load_custom_policy(path: Path | str) -> CustomPolicy:
+    """Load a YAML policy file with ``name``, ``allow``, ``warn``, and ``deny``."""
+    file = Path(path)
+    try:
+        raw = yaml.safe_load(file.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise ValueError(f"cannot read policy file: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ValueError("policy file must be a mapping")
+    unknown = sorted(set(raw) - {"name", "allow", "warn", "deny"})
+    if unknown:
+        raise ValueError("unknown policy fields: " + ", ".join(unknown))
+    name = raw.get("name")
+    if not isinstance(name, str):
+        raise ValueError("policy name must be a string")
+    return CustomPolicy.build(
+        name,
+        allow=_parse_class_list(raw.get("allow"), "allow"),
+        warn=_parse_class_list(raw.get("warn"), "warn"),
+        deny=_parse_class_list(raw.get("deny"), "deny"),
+    )
 
 
-def _assess_research(classification: LicenceClass) -> tuple[str | None, str | None]:
-    match classification:
-        case (
-            LicenceClass.PERMISSIVE
-            | LicenceClass.ATTRIBUTION
-            | LicenceClass.SHARE_ALIKE
-            | LicenceClass.NONCOMMERCIAL
-        ):
-            return None, None
-        case LicenceClass.NO_DERIVATIVES:
-            return "NO_DERIVATIVES", None
-        case LicenceClass.PROPRIETARY:
-            return "PROPRIETARY", None
-        case LicenceClass.UNCLEAR:
-            return "UNCLEAR", None
-        case _ as unreachable:
-            assert_never(unreachable)
+def _parse_class_list(value: Any, field: str) -> frozenset[LicenceClass]:
+    if value is None:
+        return frozenset()
+    if not isinstance(value, list):
+        raise ValueError(f"{field} must be a list of licence classes")
+    found: list[LicenceClass] = []
+    known = ", ".join(member.value for member in LicenceClass)
+    for item in value:
+        if not isinstance(item, str):
+            raise ValueError(f"{field} entries must be strings")
+        try:
+            found.append(LicenceClass(item))
+        except ValueError:
+            raise ValueError(f"unknown licence class {item!r}; expected one of: {known}") from None
+    return frozenset(found)
 
 
-def _assess_permissive(classification: LicenceClass) -> tuple[str | None, str | None]:
-    match classification:
-        case LicenceClass.PERMISSIVE:
-            return None, None
-        case LicenceClass.ATTRIBUTION:
-            return "ATTRIBUTION_REQUIRED", None
-        case LicenceClass.SHARE_ALIKE:
-            return "SHARE_ALIKE", None
-        case LicenceClass.NONCOMMERCIAL:
-            return "NONCOMMERCIAL", None
-        case LicenceClass.NO_DERIVATIVES:
-            return "NO_DERIVATIVES", None
-        case LicenceClass.PROPRIETARY:
-            return "PROPRIETARY", None
-        case LicenceClass.UNCLEAR:
-            return "UNCLEAR", None
-        case _ as unreachable:
-            assert_never(unreachable)
+def _check_tables() -> None:
+    if set(_CLASS_CODES) != set(LicenceClass):
+        raise RuntimeError("a licence class has no flag code")
+    if set(_BUILTIN_RULES) != set(Policy):
+        raise RuntimeError("a shipping policy has no rules")
+
+
+_check_tables()
